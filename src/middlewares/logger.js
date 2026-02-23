@@ -1,14 +1,6 @@
-// Custom request logger middleware with response time tracking.
-function logger(req, res, next) {
-  const start = Date.now();
+// Morgan-based logger middleware with env-specific formats.
+const morgan = require('morgan');
 
-  res.on('finish', () => {
-    const responseTime = Date.now() - start;
-    const timestamp = new Date().toISOString();
-    console.log(`[${timestamp}] ${req.method} ${req.originalUrl} ${res.statusCode} - ${responseTime}ms`);
-  });
+const format = process.env.NODE_ENV === 'production' ? 'combined' : 'dev';
 
-  next();
-}
-
-module.exports = logger;
+module.exports = morgan(format);
