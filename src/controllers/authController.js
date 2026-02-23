@@ -1,6 +1,7 @@
 // Authentication controller for login, logout, and registration flows.
 const jwt = require('jsonwebtoken');
 const users = require('../data/users');
+const { sendSuccess, sendError } = require('../utils/responseHelper');
 
 function sanitizeUser(user) {
   const { password, ...safeUser } = user;
@@ -14,11 +15,7 @@ exports.login = async (req, res, next) => {
     const user = users.find((item) => item.email === email && item.password === password);
 
     if (!user) {
-      return res.status(401).json({
-        success: false,
-        data: null,
-        message: 'Invalid email or password'
-      });
+      return sendError(res, 'Invalid email or password', 401);
     }
 
     const token = jwt.sign(
@@ -27,14 +24,14 @@ exports.login = async (req, res, next) => {
       { expiresIn: '1h' }
     );
 
-    return res.status(200).json({
-      success: true,
-      data: {
+    return sendSuccess(
+      res,
+      {
         token,
         user: sanitizeUser(user)
       },
-      message: 'Login successful'
-    });
+      'Login successful'
+    );
   } catch (error) {
     return next(error);
   }
@@ -42,11 +39,7 @@ exports.login = async (req, res, next) => {
 
 exports.logout = async (req, res, next) => {
   try {
-    return res.status(200).json({
-      success: true,
-      data: null,
-      message: 'Logout successful'
-    });
+    return sendSuccess(res, null, 'Logout successful');
   } catch (error) {
     return next(error);
   }
@@ -58,11 +51,7 @@ exports.register = async (req, res, next) => {
 
     const emailExists = users.some((item) => item.email === email);
     if (emailExists) {
-      return res.status(409).json({
-        success: false,
-        data: null,
-        message: 'Email already registered'
-      });
+      return sendError(res, 'Email already registered', 409);
     }
 
     const newUser = {
@@ -76,11 +65,7 @@ exports.register = async (req, res, next) => {
 
     users.push(newUser);
 
-    return res.status(201).json({
-      success: true,
-      data: sanitizeUser(newUser),
-      message: 'User registered successfully'
-    });
+    return sendSuccess(res, sanitizeUser(newUser), 'User registered successfully', 201);
   } catch (error) {
     return next(error);
   }

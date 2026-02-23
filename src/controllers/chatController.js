@@ -1,6 +1,7 @@
 // Chat controller for in-memory chat send/read/delete operations.
 const chats = require('../data/chats');
 const history = require('../data/history');
+const { sendSuccess, sendError } = require('../utils/responseHelper');
 
 function buildFakeResponse(message, model) {
   return `[${model}] Simulated AI response: I received your message -> "${message}"`;
@@ -45,11 +46,7 @@ exports.sendMessage = async (req, res, next) => {
       });
     }
 
-    return res.status(201).json({
-      success: true,
-      data: newChat,
-      message: 'Message processed successfully'
-    });
+    return sendSuccess(res, newChat, 'Message processed successfully', 201);
   } catch (error) {
     return next(error);
   }
@@ -58,12 +55,7 @@ exports.sendMessage = async (req, res, next) => {
 exports.getSessionChats = async (req, res, next) => {
   try {
     const sessionChats = chats.filter((item) => item.sessionId === req.params.sessionId);
-
-    return res.status(200).json({
-      success: true,
-      data: sessionChats,
-      message: 'Session chats fetched successfully'
-    });
+    return sendSuccess(res, sessionChats, 'Session chats fetched successfully');
   } catch (error) {
     return next(error);
   }
@@ -74,20 +66,11 @@ exports.deleteChat = async (req, res, next) => {
     const chatIndex = chats.findIndex((item) => item.id === req.params.id);
 
     if (chatIndex === -1) {
-      return res.status(404).json({
-        success: false,
-        data: null,
-        message: 'Chat not found'
-      });
+      return sendError(res, 'Chat not found', 404);
     }
 
     const deletedChat = chats.splice(chatIndex, 1)[0];
-
-    return res.status(200).json({
-      success: true,
-      data: deletedChat,
-      message: 'Chat deleted successfully'
-    });
+    return sendSuccess(res, deletedChat, 'Chat deleted successfully');
   } catch (error) {
     return next(error);
   }
